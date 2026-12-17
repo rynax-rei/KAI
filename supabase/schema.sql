@@ -39,17 +39,27 @@ create or replace function public.kai_is_member(wid uuid)
 returns boolean language sql stable security definer set search_path=public
 as $$ select exists(select 1 from kai_workspace_members where workspace_id=wid and user_id=auth.uid()) $$;
 
+drop policy if exists "workspace members can view workspace" on public.kai_workspaces;
 create policy "workspace members can view workspace" on public.kai_workspaces for select using (public.kai_is_member(id));
+drop policy if exists "signed-in users can create workspaces" on public.kai_workspaces;
 create policy "signed-in users can create workspaces" on public.kai_workspaces for insert to authenticated with check (owner_id=auth.uid());
+drop policy if exists "workspace owners can update" on public.kai_workspaces;
 create policy "workspace owners can update" on public.kai_workspaces for update using (owner_id=auth.uid()) with check (owner_id=auth.uid());
+drop policy if exists "members can view membership" on public.kai_workspace_members;
 create policy "members can view membership" on public.kai_workspace_members for select using (public.kai_is_member(workspace_id));
 -- Membership is only granted by the workspace-creation trigger or kai_accept_invite().
 drop policy if exists "users can join themselves" on public.kai_workspace_members;
+drop policy if exists "owners can manage members" on public.kai_workspace_members;
 create policy "owners can manage members" on public.kai_workspace_members for delete using (exists(select 1 from kai_workspaces w where w.id=kai_workspace_members.workspace_id and w.owner_id=auth.uid()));
+drop policy if exists "members can read workspace data" on public.kai_workspace_data;
 create policy "members can read workspace data" on public.kai_workspace_data for select using (public.kai_is_member(workspace_id));
+drop policy if exists "members can update workspace data" on public.kai_workspace_data;
 create policy "members can update workspace data" on public.kai_workspace_data for update using (public.kai_is_member(workspace_id)) with check (public.kai_is_member(workspace_id));
+drop policy if exists "members can create workspace data" on public.kai_workspace_data;
 create policy "members can create workspace data" on public.kai_workspace_data for insert to authenticated with check (public.kai_is_member(workspace_id));
+drop policy if exists "workspace members can view invites" on public.kai_invites;
 create policy "workspace members can view invites" on public.kai_invites for select using (public.kai_is_member(workspace_id));
+drop policy if exists "owners and admins can create invites" on public.kai_invites;
 create policy "owners and admins can create invites" on public.kai_invites for insert to authenticated with check (exists(select 1 from kai_workspace_members m where m.workspace_id=kai_invites.workspace_id and m.user_id=auth.uid() and m.role in ('owner','admin')));
 
 create or replace function public.kai_accept_invite(code text)
