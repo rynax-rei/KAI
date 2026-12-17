@@ -1,26 +1,31 @@
 # KAI
 
-A personal, local-first productivity workspace.
+KAI is a dark project workspace with private accounts and shared team workspaces.
 
-## Features
-- Overview dashboard with open, completed, due-today and overdue counts
-- Task creation, editing, deletion, priorities, statuses, notes and due dates
-- Projects with completion tracking
-- Kanban board with five workflow states
-- Search and status filtering
-- Upcoming deadlines
-- JSON export/import backups
-- Responsive layout
+## Turn on accounts and cloud sync
 
-## Run locally
-Open `index.html` in a modern browser.
+1. Create a free project at https://supabase.com/dashboard.
+2. Open SQL Editor and run the complete contents of `supabase/schema.sql`.
+3. In Project Settings → API, copy the Project URL and anon / publishable key. Never use the `service_role` / secret key in a browser.
+4. Open your KAI site. Choose Connect backend, paste the Project URL and anon / publishable key, and save.
+5. Create an account with your email and a password of at least 8 characters. If email confirmation is enabled, confirm your email before signing in.
 
-## Deploy with GitHub Pages
-In the repository, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select **main** and **/(root)**, then save. Your site will be published at:
+## Sharing work
 
-`https://monika14r-m.github.io/KAI/`
+- Each account starts with a private workspace.
+- Click Invite to create an invite code (expires after 7 days), then share it with a teammate.
+- The teammate signs in, clicks Invite, and enters the code.
+- Click Account and enter a workspace number to switch between workspaces.
+- Everyone in a shared workspace can see and edit its tasks and projects. Changes sync live.
 
-## Data and privacy
-KAI stores workspace data in the browser's localStorage. Data is not uploaded to a server and does not automatically sync between devices or browsers. Use **Export backup** regularly and keep the JSON file somewhere safe. Anyone who can access the public site can load the app, but each browser has its own local data.
+## Security and limitations
 
-No paid API, database, or subscription is required.
+- Supabase Row Level Security restricts workspace data to members.
+- Never paste the Supabase `service_role` key into KAI.
+- Invite codes grant membership; share them only with intended collaborators.
+- KAI stores each workspace as one shared data document. Simultaneous edits can overwrite one another (last-write-wins).
+- Existing browser-only tasks are not automatically uploaded. Export a JSON backup from the previous version before switching.
+
+## Local development
+
+This is a static app. Serve `index.html` from a local static server. Supabase settings are stored in that browser's local storage.
