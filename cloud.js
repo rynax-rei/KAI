@@ -4,7 +4,7 @@
   const CONFIG_KEY='kai.supabase.config.v1';
   let client=null, session=null, workspace=null, saving=false, saveTimer=null, realtime=null;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const config=()=>{try{return JSON.parse(localStorage.getItem(CONFIG_KEY)||'{}')}catch{return {}}};
+  const config=()=>{const defaults={url:'https://cshilttfedslobmcjijw.supabase.co',key:'sb_publishable_CfPmqXh50Gr1XXABbMK3jg_wReYEOCf'};try{return {...defaults,...JSON.parse(localStorage.getItem(CONFIG_KEY)||'{}')}}catch{return defaults}};
   const setConfig=c=>localStorage.setItem(CONFIG_KEY,JSON.stringify(c));
   function gate(message='Sign in to your KAI workspace'){
     let root=document.getElementById('kaiAuthRoot');if(!root){root=document.createElement('div');root.id='kaiAuthRoot';document.body.appendChild(root)}
