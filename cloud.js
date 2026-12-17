@@ -23,7 +23,7 @@
   async function afterAuth(){
     const {data:members,error}=await client.from('kai_workspace_members').select('workspace_id,role,kai_workspaces(id,name,owner_id)').eq('user_id',session.user.id);
     if(error)throw error;
-    if(!members?.length){const {data:w,error:we}=await client.from('kai_workspaces').insert({name:'My workspace',owner_id:session.user.id}).select().single();if(we)throw we;workspace=w}
+    if(!members?.length){const {data:newWorkspaceId,error:we}=await client.rpc('kai_create_workspace',{workspace_name:'My workspace'});if(we)throw we;const {data:w,error:readError}=await client.from('kai_workspaces').select().eq('id',newWorkspaceId).single();if(readError)throw readError;workspace=w}
     else {const w=members[0].kai_workspaces;workspace={id:w.id,name:w.name,role:members[0].role};}
     await loadCloud();document.getElementById('kaiAuthRoot')?.remove();document.getElementById('accountBtn')?.addEventListener('click',account);document.getElementById('inviteBtn')?.addEventListener('click',invite);document.getElementById('workspaceFoot').textContent=workspace.name+' · Cloud synced';window.kaiRender?.();
   }
