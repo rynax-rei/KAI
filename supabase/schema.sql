@@ -76,6 +76,25 @@ begin
 end; $$;
 grant execute on function public.kai_accept_invite(text) to authenticated;
 
+-- Each authenticated user creates their own workspace. The owner ID is never accepted from the browser.
+create or replace function public.kai_create_workspace(workspace_name text default 'My workspace')
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $
+declare new_id uuid;
+begin
+  if auth.uid() is null then raise exception 'You must be signed in'; end if;
+  insert into public.kai_workspaces(name, owner_id)
+  values (coalesce(nullif(trim(workspace_name), ''), 'My workspace'), auth.uid())
+  returning id into new_id;
+  return new_id;
+end;
+$;
+revoke all on function public.kai_create_workspace(text) from public;
+grant execute on function public.kai_create_workspace(text) to authenticated;
+
 -- Workspace creator becomes owner automatically.
 create or replace function public.kai_add_owner()
 returns trigger language plpgsql security definer set search_path=public
