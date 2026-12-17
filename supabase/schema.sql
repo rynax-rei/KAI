@@ -43,13 +43,14 @@ create policy "workspace members can view workspace" on public.kai_workspaces fo
 create policy "signed-in users can create workspaces" on public.kai_workspaces for insert to authenticated with check (owner_id=auth.uid());
 create policy "workspace owners can update" on public.kai_workspaces for update using (owner_id=auth.uid()) with check (owner_id=auth.uid());
 create policy "members can view membership" on public.kai_workspace_members for select using (public.kai_is_member(workspace_id));
-create policy "users can join themselves" on public.kai_workspace_members for insert to authenticated with check (user_id=auth.uid());
-create policy "owners can manage members" on public.kai_workspace_members for delete using (exists(select 1 from kai_workspaces w where w.id=workspace_id and w.owner_id=auth.uid()));
+-- Membership is only granted by the workspace-creation trigger or kai_accept_invite().
+drop policy if exists "users can join themselves" on public.kai_workspace_members;
+create policy "owners can manage members" on public.kai_workspace_members for delete using (exists(select 1 from kai_workspaces w where w.id=kai_workspace_members.workspace_id and w.owner_id=auth.uid()));
 create policy "members can read workspace data" on public.kai_workspace_data for select using (public.kai_is_member(workspace_id));
 create policy "members can update workspace data" on public.kai_workspace_data for update using (public.kai_is_member(workspace_id)) with check (public.kai_is_member(workspace_id));
 create policy "members can create workspace data" on public.kai_workspace_data for insert to authenticated with check (public.kai_is_member(workspace_id));
 create policy "workspace members can view invites" on public.kai_invites for select using (public.kai_is_member(workspace_id));
-create policy "owners and admins can create invites" on public.kai_invites for insert to authenticated with check (exists(select 1 from kai_workspace_members m where m.workspace_id=workspace_id and m.user_id=auth.uid() and m.role in ('owner','admin')));
+create policy "owners and admins can create invites" on public.kai_invites for insert to authenticated with check (exists(select 1 from kai_workspace_members m where m.workspace_id=kai_invites.workspace_id and m.user_id=auth.uid() and m.role in ('owner','admin')));
 
 create or replace function public.kai_accept_invite(code text)
 returns uuid language plpgsql security definer set search_path=public
@@ -76,3 +77,10 @@ end; $$;
 drop trigger if exists kai_workspace_created on public.kai_workspaces;
 create trigger kai_workspace_created after insert on public.kai_workspaces
 for each row execute function public.kai_add_owner();
+
+-- Enable live change events for shared workspace updates (safe to run more than once).
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='kai_workspace_data') then
+    alter publication supabase_realtime add table public.kai_workspace_data;
+  end if;
+end $$;
