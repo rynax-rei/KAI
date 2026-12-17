@@ -8,7 +8,7 @@ KAI is a dark project workspace with private accounts and shared team workspaces
 2. In SQL Editor, run the full `supabase/schema.sql` file.
 3. In Project Settings → API, copy the Project URL and anon / publishable key. Do not use the service-role key in the browser.
 4. Open KAI → Connect backend and paste the Project URL and anon / publishable key.
-5. In Authentication → URL Configuration, add your GitHub Pages URL (`https://monika14r-m.github.io`) to the allowed redirect URLs. The OAuth callback should use the same site URL.
+5. In Authentication → URL Configuration, add the exact KAI Pages redirect (`https://monika14r-m.github.io/KAI/`) to the allowed redirect URLs. Set the Site URL to `https://monika14r-m.github.io/KAI/` as well, and make sure the Google OAuth callback URI is the Supabase callback URL shown in its provider settings.
 
 ## Enable Google sign-in
 
